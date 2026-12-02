@@ -230,3 +230,13 @@ Ejemplo del log de respaldo:
 
 ### Control de versiones
 ![Historial de commits](../evidencias/12-git-log.png)
+
+## 10. Conclusiones
+
+Con este proyecto monté desde cero un servidor Linux completo en una máquina virtual con Ubuntu: dos sitios web con Apache y Virtual Hosts, una base de datos en MariaDB, respaldos comprimidos automáticos y un monitor de recursos, todo controlado con scripts en Bash, cron y un repositorio de Git.
+
+Lo que más me pareció interesante fue ver cómo cron ejecuta los scripts solo, sin que yo haga nada, y comprobarlo con los respaldos que se iban generando cada minuto durante la prueba.
+
+Lo que más me costó fue la prueba del monitor. Al correr `stress` con todos los núcleos de la máquina virtual, Ubuntu se congelaba por completo y tuve que reiniciar. Aprendí a usar `nice` para bajarle la prioridad y a probar el script con un solo proceso. Como un solo `stress` apenas ocupaba una cuarta parte de la CPU, tuve que bajar el límite a 5% solo para la prueba, y así el script detectó el proceso y guardó su PID en el log.
+
+Algo también práctico que aprendí fue que los scripts se pueden probar sin editarlos, pasando los límites como variables al ejecutarlos. Así no tuve que tocar el código para hacer las pruebas.
