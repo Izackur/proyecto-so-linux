@@ -78,3 +78,57 @@ sudo mysql -e "USE proyecto_db; SHOW TABLES; SELECT * FROM clientes;"
 ```
 
 ![Tablas de la base de datos](../evidencias/06-mariadb-tablas.png)
+
+## 5. Scripts Bash desarrollados
+
+### backup_db.sh
+
+Ubicación en el repo: `scripts/backup_db.sh`. Instalado en `/opt/proyecto-so/scripts/` con permisos `750` (solo root puede ejecutarlo, por el principio de mínimo privilegio).
+
+Qué hace:
+- Verifica si la carpeta `/var/backups/proyecto` existe y la crea si no.
+- Respalda la base `proyecto_db` con `mysqldump` y la comprime con `gzip`.
+- Guarda el archivo con fecha y hora, por ejemplo `backup_db_2026-12-02_10-30.sql.gz`.
+- Registra el resultado (OK o ERROR) en `/var/log/backup_db.log`.
+
+Instalación y prueba manual:
+
+```bash
+sudo mkdir -p /opt/proyecto-so/scripts
+sudo cp scripts/backup_db.sh /opt/proyecto-so/scripts/
+sudo chmod 750 /opt/proyecto-so/scripts/backup_db.sh
+sudo /opt/proyecto-so/scripts/backup_db.sh
+ls -lh /var/backups/proyecto
+```
+
+![Respaldo generado](../evidencias/07-backup-generado.png)
+
+El script de monitoreo (`monitor_recursos.sh`) se describe en la sección 7.
+
+## 6. Automatización con cron
+
+El respaldo se programa en el crontab de root cada 12 horas (a las 00:00 y 12:00). La línea está guardada en `config/crontab.txt`:
+
+```
+0 */12 * * * /opt/proyecto-so/scripts/backup_db.sh
+```
+
+Se instala con:
+
+```bash
+sudo crontab config/crontab.txt
+sudo crontab -l
+```
+
+Los cinco campos de tiempo son: minuto, hora, día del mes, mes y día de la semana.
+
+Para verificar que se ejecuta, se probó primero con frecuencia de un minuto (`* * * * *`) y se comprobó la generación de los respaldos:
+
+```bash
+ls -lh /var/backups/proyecto
+sudo tail /var/log/backup_db.log
+sudo grep CRON /var/log/syslog | tail
+```
+
+![Crontab configurado](../evidencias/08-crontab.png)
+![Respaldos generados automáticamente](../evidencias/09-respaldos-automaticos.png)
