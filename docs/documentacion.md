@@ -204,3 +204,29 @@ Ejemplo del log de respaldo:
 ```
 [2026-12-02 10:30:01] OK: respaldo creado /var/backups/proyecto/backup_db_2026-12-02_10-50.sql.gz (4.0K)
 ```
+
+## 9. Evidencias (capturas)
+
+### Instalación y servidor web
+![Apache activo](../evidencias/01-apache-status.png)
+![Página por defecto de Apache](../evidencias/02-apache-default.png)
+![Verificación de la configuración](../evidencias/03-configtest.png)
+
+### Sitios y dominios
+![empresa.local](../evidencias/04-empresa-local.png)
+![curso.local](../evidencias/05-curso-local.png)
+
+### Base de datos
+![Tablas y registros](../evidencias/06-mariadb-tablas.png)
+
+### Respaldo y cron
+![Respaldo generado](../evidencias/07-backup-generado.png)
+![Crontab](../evidencias/08-crontab.png)
+![Respaldos automáticos](../evidencias/09-respaldos-automaticos.png)
+
+### Monitoreo
+![Alerta de CPU](../evidencias/10-alerta-cpu.png)
+![Alertas de RAM y disco](../evidencias/11-alertas-ram-disco.png)
+
+### Control de versiones
+![Historial de commits](../evidencias/12-git-log.png)
