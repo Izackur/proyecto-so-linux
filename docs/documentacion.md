@@ -65,3 +65,16 @@ curl -s http://curso.local | grep "<title>"
 
 ![empresa.local](../evidencias/04-empresa-local.png)
 ![curso.local](../evidencias/05-curso-local.png)
+
+## 4. Instalación de base de datos
+
+Se instaló MariaDB y se creó la base `proyecto_db` con las tablas `clientes`, `servicios` y `pedidos` (con llaves foráneas), más registros de prueba. El script está en `sql/schema.sql`.
+
+```bash
+sudo apt install -y mariadb-server
+sudo systemctl enable --now mariadb
+sudo mysql < sql/schema.sql
+sudo mysql -e "USE proyecto_db; SHOW TABLES; SELECT * FROM clientes;"
+```
+
+![Tablas de la base de datos](../evidencias/06-mariadb-tablas.png)
