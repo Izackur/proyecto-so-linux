@@ -132,3 +132,75 @@ sudo grep CRON /var/log/syslog | tail
 
 ![Crontab configurado](../evidencias/08-crontab.png)
 ![Respaldos generados automáticamente](../evidencias/09-respaldos-automaticos.png)
+
+## 7. Sistema de monitoreo
+
+Script: `scripts/monitor_recursos.sh`, instalado en `/opt/proyecto-so/scripts/` con permisos `750`.
+
+Límites configurados:
+
+| Recurso | Límite | Herramienta |
+|---------|--------|-------------|
+| CPU | 80% | `top` |
+| RAM | 80% | `free` |
+| Disco | 90% | `df` |
+| Procesos | - | `ps` |
+
+Funcionamiento:
+- La CPU se mide con `top -bn2` (se toman dos muestras y se usa la segunda) y se calcula como `100 - porcentaje libre`.
+- La RAM se calcula con `free` como memoria usada entre memoria total.
+- El disco se mide con `df /`.
+- Al superar un límite, el proceso responsable se identifica con `ps` ordenado por consumo de CPU o memoria. En el caso del disco se reporta el proceso con mayor actividad.
+- Se registra la alerta en `/var/log/monitor_recursos.log` con fecha, hora, uso, proceso y PID.
+
+Instalación y programación (cada minuto, en `config/crontab.txt`):
+
+```bash
+sudo cp scripts/monitor_recursos.sh /opt/proyecto-so/scripts/
+sudo chmod 750 /opt/proyecto-so/scripts/monitor_recursos.sh
+sudo crontab config/crontab.txt
+```
+
+Pruebas realizadas:
+
+1. Límites forzados a un valor bajo, sin editar el script (los límites se pueden pasar como variables de entorno):
+
+```bash
+sudo env CPU_LIMIT=-1 RAM_LIMIT=-1 DISK_LIMIT=-1 /opt/proyecto-so/scripts/monitor_recursos.sh
+```
+
+![Alertas de RAM y disco](../evidencias/11-alertas-ram-disco.png)
+
+2. Carga real de CPU con la herramienta `stress`. Como la máquina virtual tiene 4 CPUs y un solo proceso `stress` ocupa solo una, el límite se bajó a 5% únicamente para esta prueba. Con `stress` saturando todos los núcleos el sistema se congelaba, por eso se usó un solo proceso con prioridad baja (`nice -n 19`):
+
+```bash
+nice -n 19 stress --cpu 1 --timeout 40 &
+sleep 5
+sudo env CPU_LIMIT=5 /opt/proyecto-so/scripts/monitor_recursos.sh
+```
+
+![Alerta de CPU con el proceso stress](../evidencias/10-alerta-cpu.png)
+
+## 8. Logs generados
+
+| Archivo | Contenido |
+|---------|-----------|
+| `/var/log/backup_db.log` | Eventos de respaldo (carpeta creada, OK, ERROR) con fecha y hora |
+| `/var/log/monitor_recursos.log` | Alertas de CPU, RAM y disco con el proceso responsable y su PID |
+| `/var/log/apache2/` | Logs de acceso y error de cada sitio |
+
+Ejemplo de entrada del log de monitoreo:
+
+```
+[2026-12-02 13:20:24]
+ALERTA: CPU excedido
+Uso actual: 9%
+Proceso: stress
+PID: 4598
+```
+
+Ejemplo del log de respaldo:
+
+```
+[2026-12-02 10:30:01] OK: respaldo creado /var/backups/proyecto/backup_db_2026-12-02_10-50.sql.gz (4.0K)
+```
